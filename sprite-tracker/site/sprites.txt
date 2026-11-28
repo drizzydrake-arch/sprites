@@ -1,0 +1,61 @@
+# One sprite per line. Add new ones here as the game gets updated.
+# Treasure Hunters list, checked 27 Nov 2026.
+Halfpeel'd
+Fortune Halfpeel'd
+Cursed Halfpeel'd
+Gold Halfpeel'd
+Re-Pete
+Fortune Re-Pete
+Cursed Re-Pete
+Gold Re-Pete
+Barry O'Fish
+Fortune Barry O'Fish
+Cursed Barry O'Fish
+Gold Barry O'Fish
+Wayfinder
+Fortune Wayfinder
+Cursed Wayfinder
+Gold Wayfinder
+Chester
+Fortune Chester
+Cursed Chester
+Gold Chester
+Kelper
+Fortune Kelper
+Cursed Kelper
+Gold Kelper
+Exmarks
+Fortune Exmarks
+Cursed Exmarks
+Gold Exmarks
+Lil' Squibbly
+Fortune Lil' Squibbly
+Cursed Lil' Squibbly
+Gold Lil' Squibbly
+Squiplash
+Fortune Squiplash
+Cursed Squiplash
+Gold Squiplash
+Transponder Snail
+Lil' Flacko
+Fortune Lil' Flacko
+Cursed Lil' Flacko
+Gold Lil' Flacko
+Lil' Uzi Vert Jr.
+Fortune Lil' Uzi Vert Jr.
+Cursed Lil' Uzi Vert Jr.
+Gold Lil' Uzi Vert Jr.
+Sir Oscar the Second
+Fortune Sir Oscar the Second
+Cursed Sir Oscar the Second
+Gold Sir Oscar the Second
+Plundarrgh
+Fortune Plundarrgh
+Cursed Plundarrgh
+Gold Plundarrgh
+Mini Miku
+Fortune Mini Miku
+Cursed Mini Miku
+Gold Mini Miku
+Sweet Dreams
+Zee
