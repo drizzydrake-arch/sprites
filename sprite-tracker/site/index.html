@@ -48,6 +48,7 @@
   .card{background:var(--card);border:2px solid #35479a;border-radius:12px;padding:12px;margin-bottom:10px}
   .card details{margin-top:8px}
   .card ul{columns:2 180px;padding-left:18px;margin:8px 0}
+  #want{width:100%;max-width:360px;padding:12px;border-radius:8px;border:2px solid var(--teal);background:var(--shadow);color:#fff;font-size:1rem}
 </style>
 </head>
 <body>
@@ -95,6 +96,9 @@
     <button id="save" class="act hide">Save these sprites</button>
   </section>
   <section id="squad" class="hide">
+    <h3>Who has it?</h3>
+    <select id="want" aria-label="Sprite you want"></select>
+    <p id="holders"></p>
     <h3 id="nobodyTitle">Nobody has these yet</h3>
     <p id="nobody"></p>
     <h3>Everyone else</h3>
@@ -163,6 +167,11 @@ function render(){
     tr.append(el("td", rank), el("td", p.name + (p.me ? " (you)" : "")), el("td", `${p.owned.length}/${data.sprites.length}`), cell);
     return tr;
   }));
+  const wanted = $("want").value;
+  $("want").replaceChildren(new Option("Pick a sprite you want", ""),
+    ...data.sprites.map(s => new Option(have.has(s) ? s + " (you have it)" : s, s)));
+  $("want").value = wanted;
+  showHolders();
   // Keep any opened lists open when the page redraws
   const open = new Set([...document.querySelectorAll("#others details[open]")].map(d => d.dataset.id));
   const others = data.players.filter(p => !p.me);
@@ -183,6 +192,13 @@ function render(){
   $("nobody").textContent = nobody.join(", ") || "The squad has every sprite between you!";
   $("nobodyTitle").textContent = `Nobody has these yet (${nobody.length})`;
 }
+
+function showHolders(){
+  const s = $("want").value;
+  const names = data.players.filter(p => !p.me && p.owned.includes(s)).map(p => p.name);
+  $("holders").textContent = !s ? "" : names.length ? `Has ${s}: ${names.join(", ")}` : `Nobody else has ${s} yet.`;
+}
+$("want").onchange = showHolders;
 
 // Find the light square tiles of owned sprites (locked ones are dark)
 function findTiles(img){
