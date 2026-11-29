@@ -66,7 +66,6 @@
 <form id="login" class="hide">
   <input id="name" placeholder="Your name" autocomplete="username" required minlength="2" maxlength="24">
   <input id="password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" required minlength="8">
-  <input id="code" type="password" placeholder="Squad code" required>
   <button class="act" value="login">Log in</button>
   <button class="act" value="create">Create account</button>
 </form>
@@ -118,8 +117,7 @@ function showLogin(){ $("app").classList.add("hide"); $("login").classList.remov
 $("login").onsubmit = async e => {
   e.preventDefault();
   try {
-    const out = await api("/api/login", {name: $("name").value, password: $("password").value,
-      code: $("code").value, create: e.submitter?.value === "create"});
+    const out = await api("/api/login", {name: $("name").value, password: $("password").value, create: e.submitter?.value === "create"});
     key = out.token; store.set(key); $("password").value = ""; await load();
   } catch (err) { $("msg").textContent = err.message }
 };
