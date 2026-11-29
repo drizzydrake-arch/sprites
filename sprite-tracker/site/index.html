@@ -45,6 +45,9 @@
   #login{display:flex;flex-direction:column;gap:10px;max-width:360px}
   #login #show{width:18px;height:18px;padding:0;margin-right:6px;vertical-align:middle;accent-color:var(--gold)}
   #login input{padding:12px;border-radius:8px;border:2px solid #35479a;background:var(--shadow);color:#fff;font-size:1rem}
+  .card{background:var(--card);border:2px solid #35479a;border-radius:12px;padding:12px;margin-bottom:10px}
+  .card details{margin-top:8px}
+  .card ul{columns:2 180px;padding-left:18px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -75,6 +78,7 @@
   <nav>
     <button data-tab="mine" class="on">My sprites</button>
     <button data-tab="scan">Scan screenshot</button>
+    <button data-tab="squad">Squad</button>
     <button data-tab="board">Leaderboard</button>
     <button id="logout">Log out</button>
   </nav>
@@ -90,10 +94,14 @@
     <div id="tiles" class="tiles"></div>
     <button id="save" class="act hide">Save these sprites</button>
   </section>
+  <section id="squad" class="hide">
+    <h3 id="nobodyTitle">Nobody has these yet</h3>
+    <p id="nobody"></p>
+    <h3>Everyone else</h3>
+    <div id="others"></div>
+  </section>
   <section id="board" class="hide">
     <table id="leader"></table>
-    <h3>Nobody has these yet</h3>
-    <p id="nobody"></p>
   </section>
 </div>
 <script>
@@ -155,8 +163,25 @@ function render(){
     tr.append(el("td", rank), el("td", p.name + (p.me ? " (you)" : "")), el("td", `${p.owned.length}/${data.sprites.length}`), cell);
     return tr;
   }));
+  // Keep any opened lists open when the page redraws
+  const open = new Set([...document.querySelectorAll("#others details[open]")].map(d => d.dataset.id));
+  const others = data.players.filter(p => !p.me);
+  $("others").replaceChildren(...others.map(p => {
+    const card = el("div", undefined, "card");
+    card.append(el("strong", `${p.name} (${p.owned.length}/${data.sprites.length})`));
+    for (const [label, list] of [["Has", p.owned], ["Missing", data.sprites.filter(s => !p.owned.includes(s))]]){
+      const d = el("details"), ul = el("ul");
+      d.dataset.id = p.name + label; d.open = open.has(d.dataset.id);
+      ul.append(...list.map(s => el("li", s)));
+      d.append(el("summary", `${label} ${list.length}`), list.length ? ul : el("p", "None"));
+      card.append(d);
+    }
+    return card;
+  }));
+  if (!others.length) $("others").textContent = "Nobody else has joined yet.";
   const nobody = data.sprites.filter(s => !data.players.some(p => p.owned.includes(s)));
-  $("nobody").textContent = nobody.join(", ") || "Someone has every sprite!";
+  $("nobody").textContent = nobody.join(", ") || "The squad has every sprite between you!";
+  $("nobodyTitle").textContent = `Nobody has these yet (${nobody.length})`;
 }
 
 // Find the light square tiles of owned sprites (locked ones are dark)
@@ -260,6 +285,7 @@ $("logout").onclick = async () => {
 document.querySelectorAll("nav button[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button[data-tab]").forEach(o => o.classList.toggle("on", o === b));
   document.querySelectorAll("section").forEach(s => s.classList.toggle("hide", s.id !== b.dataset.tab));
+  if (b.dataset.tab === "squad" || b.dataset.tab === "board") load();
 });
 load();
 </script>
