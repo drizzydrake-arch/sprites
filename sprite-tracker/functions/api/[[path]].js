@@ -90,11 +90,11 @@ export async function onRequest({request, env}){
   }
   if (route === "POST /api/owned"){
     const pick = list => (Array.isArray(list) ? list : []).filter(s => valid.has(s)).slice(0, 200);
-    const queries = [
-      ...pick(data.add).map(s => db.prepare("INSERT OR IGNORE INTO owned VALUES (?, ?)").bind(me.user, s)),
-      ...pick(data.remove).map(s => db.prepare("DELETE FROM owned WHERE user = ? AND sprite = ?").bind(me.user, s)),
-    ];
-    if (queries.length) await db.batch(queries);
+    // One query for the whole list: saving dozens one by one can hit the free plan's limit
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO owned SELECT ?, value FROM json_each(?)").bind(me.user, JSON.stringify(pick(data.add))),
+      db.prepare("DELETE FROM owned WHERE user = ? AND sprite IN (SELECT value FROM json_each(?))").bind(me.user, JSON.stringify(pick(data.remove))),
+    ]);
     return reply({ok: true});
   }
   if (route === "POST /api/refs"){

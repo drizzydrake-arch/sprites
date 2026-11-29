@@ -50,6 +50,7 @@
   .card details{margin-top:8px}
   .card ul{columns:2 180px;padding-left:18px;margin:8px 0}
   #want{width:100%;max-width:360px;padding:12px;border-radius:8px;border:2px solid var(--teal);background:var(--shadow);color:#fff;font-size:1rem}
+  label.item.miss{background:#6b1d3a;border-color:#ff6b8b;font-weight:bold}
 </style>
 </head>
 <body>
@@ -87,7 +88,13 @@
   <section id="mine">
     <p id="count"></p>
     <div class="bar"><div id="fill"></div></div>
-    <label><input type="checkbox" id="onlyMissing"> Only show what I'm missing</label>
+    <label id="onlyRow"><input type="checkbox" id="onlyMissing"> Only show what I'm missing</label>
+    <div style="margin-top:10px">
+      <button class="act" id="pickStart">Select my missing sprites</button>
+      <button class="act hide" id="pickSave"></button>
+      <button class="act hide" id="pickCancel">Cancel</button>
+      <p id="pickHelp" class="hide">Tap every sprite you're <strong>missing</strong>. When you save, all the others are marked as owned.</p>
+    </div>
     <div id="list" class="grid" style="margin-top:10px"></div>
   </section>
   <section id="scan" class="hide">
@@ -115,7 +122,7 @@ const store = {
   get(){ try { return localStorage.getItem("key") } catch { return null } },
   set(v){ try { localStorage.setItem("key", v) } catch {} }
 };
-let key = store.get(), data, found = [];
+let key = store.get(), data, found = [], picking = null;
 
 async function api(path, body){
   const res = await fetch(path, {method: body ? "POST" : "GET",
@@ -150,7 +157,8 @@ function render(){
   const have = mine();
   $("count").textContent = `You have ${have.size} of ${data.sprites.length}.`;
   $("fill").style.width = (100 * have.size / data.sprites.length || 0) + "%";
-  $("list").replaceChildren(...data.sprites.filter(s => !($("onlyMissing").checked && have.has(s))).map(s => {
+  if (picking) renderPicker();
+  else $("list").replaceChildren(...data.sprites.filter(s => !($("onlyMissing").checked && have.has(s))).map(s => {
     const row = el("label", undefined, "item" + (have.has(s) ? " got" : ""));
     const box = el("input"); box.type = "checkbox"; box.checked = have.has(s);
     box.onchange = async () => {
@@ -200,6 +208,45 @@ function showHolders(){
   $("holders").textContent = !s ? "" : names.length ? `Has ${s}: ${names.join(", ")}` : `Nobody else has ${s} yet.`;
 }
 $("want").onchange = showHolders;
+
+// "Missing" mode: nothing changes until Save is pressed
+function renderPicker(){
+  const total = data.sprites.length;
+  $("list").replaceChildren(...data.sprites.map(name => {
+    const row = el("label", undefined, "item" + (picking.has(name) ? " miss" : ""));
+    const box = el("input"); box.type = "checkbox"; box.checked = picking.has(name);
+    box.onchange = () => {
+      box.checked ? picking.add(name) : picking.delete(name);
+      row.classList.toggle("miss", box.checked); pickLabel();
+    };
+    row.append(box, " " + name); return row;
+  }));
+  pickLabel();
+}
+function pickLabel(){
+  $("pickSave").textContent = `Save: ${picking.size} missing, ${data.sprites.length - picking.size} owned`;
+}
+function setPicking(value){
+  picking = value;
+  for (const id of ["pickSave", "pickCancel", "pickHelp"]) $(id).classList.toggle("hide", !value);
+  for (const id of ["pickStart", "onlyRow"]) $(id).classList.toggle("hide", !!value);
+  $("msg").textContent = "";
+  render();
+}
+$("pickStart").onclick = () => {
+  const have = mine();
+  // Start from your saved list; a brand new account starts with nothing ticked
+  setPicking(new Set(have.size ? data.sprites.filter(s => !have.has(s)) : []));
+};
+$("pickCancel").onclick = () => setPicking(null);
+$("pickSave").onclick = async () => {
+  const missing = data.sprites.filter(s => picking.has(s));
+  try {
+    await api("/api/owned", {add: data.sprites.filter(s => !picking.has(s)), remove: missing});
+    setPicking(null); await load();
+    $("msg").textContent = `Saved. You're missing ${missing.length}.`;
+  } catch (e) { $("msg").textContent = e.message }
+};
 
 // Find the light square tiles of owned sprites (locked ones are dark)
 function findTiles(img){
