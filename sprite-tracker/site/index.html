@@ -43,6 +43,7 @@
   h1,h3,summary{font-weight:400}
   select,input{font-family:inherit}
   #login{display:flex;flex-direction:column;gap:10px;max-width:360px}
+  #login #show{width:18px;height:18px;padding:0;margin-right:6px;vertical-align:middle;accent-color:var(--gold)}
   #login input{padding:12px;border-radius:8px;border:2px solid #35479a;background:var(--shadow);color:#fff;font-size:1rem}
 </style>
 </head>
@@ -66,6 +67,7 @@
 <form id="login" class="hide">
   <input id="name" placeholder="Your name" autocomplete="username" required minlength="2" maxlength="24">
   <input id="password" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" required minlength="8">
+  <label id="showrow"><input id="show" type="checkbox"> Show password</label>
   <button class="act" value="login">Log in</button>
   <button class="act" value="create">Create account</button>
 </form>
@@ -114,6 +116,7 @@ async function api(path, body){
   return out;
 }
 function showLogin(){ $("app").classList.add("hide"); $("login").classList.remove("hide") }
+$("show").onchange = () => $("password").type = $("show").checked ? "text" : "password";
 $("login").onsubmit = async e => {
   e.preventDefault();
   try {
